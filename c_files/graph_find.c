@@ -1,22 +1,16 @@
-#include <stdio.h>
-#include <errno.h>
-#include <string.h>
+#include "graph_find.h"
 
 typedef struct Node{
     void* memory;
     struct Node *parent;
-}Node;
-typedef struct{
-    void* state;
-    int num_states;
-}Output;
+} Node;
 
-Output find_solution_old2(Output(*adjacent_states)(void*), bool(*goal_condition)(void*), void* start_state, int size_of_state){
+Output BFS(Output(*adjacent_states)(void*), bool(*goal_condition)(void*), void* start_state, int size_of_state){
     int step = 10;
     int node_making_child = 0;
     int next_node = 1;
     int node_list_size = step;
-    Node *node_list = (Node*)malloc(step * sizeof(Node));
+    Node *node_list = malloc(step * sizeof(Node));
     if (node_list == NULL) {
         printf("Memory allocation failed.\n");
         exit(1);
@@ -26,16 +20,16 @@ Output find_solution_old2(Output(*adjacent_states)(void*), bool(*goal_condition)
     Node *parent;
     while (true){
         output = (*adjacent_states)((void*)&node_list[node_making_child]);
-        for (int i = 0; i < output.num_states; i++){
-            node_list[next_node].memory = output.state;
+        for (int i = 0; i < output.count; i++){
+            node_list[next_node].memory = output.states;
             node_list[next_node].parent = &node_list[node_making_child];
             if((*goal_condition)(node_list[next_node].memory)){
-                void* min_path = malloc(node_making_child*sizeof(void*));
+                int** min_path = malloc(node_making_child*sizeof(int*));
                 if (min_path == NULL) {
                     printf("Memory allocation failed.\n");
                     exit(1);
                 }
-                min_path[0] = node_list[next_node].parent;
+                min_path[0] = (int *)(node_list[next_node].memory);
                 parent = node_list[next_node].parent;
                 for (int node = 1; node < next_node; node++){
                     if (&node_list[next_node-node] == parent){
@@ -44,7 +38,11 @@ Output find_solution_old2(Output(*adjacent_states)(void*), bool(*goal_condition)
                     }else{
                         free(node_list[next_node-node].memory);
                     }
-                    return min_path;
+                    Output meta_output;
+                    meta_output.states = min_path; // ovo kopira samo pointer a ne sve u njemu
+                    meta_output.count = node_making_child;
+                    free(node_list);
+                    return meta_output;
                 }
             }
             next_node++;
@@ -57,9 +55,6 @@ Output find_solution_old2(Output(*adjacent_states)(void*), bool(*goal_condition)
                 }
             }
         }
-        free(output.state);
         node_making_child++;
     }
-    Output meta_output = {min_path, node_making_child}
-    return meta_output;
 }
