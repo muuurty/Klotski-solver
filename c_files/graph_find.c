@@ -7,7 +7,8 @@ typedef struct Node{
 
 Output BFS(Output(*adjacent_states)(void*), bool(*goal_condition)(void*), void* start_state, int size_of_state){
     int step = 10;
-    int node_making_child = 0;
+    Output meta_output;
+    meta_output.count = 0;
     int next_node = 1;
     int node_list_size = step;
     Node *node_list = malloc(step * sizeof(Node));
@@ -19,28 +20,25 @@ Output BFS(Output(*adjacent_states)(void*), bool(*goal_condition)(void*), void* 
     Output output;
     Node *parent;
     while (true){
-        output = (*adjacent_states)((void*)&node_list[node_making_child]);
+        output = (*adjacent_states)((void*)&node_list[meta_output.count]);
         for (int i = 0; i < output.count; i++){
             node_list[next_node].memory = output.states;
-            node_list[next_node].parent = &node_list[node_making_child];
+            node_list[next_node].parent = &node_list[meta_output.count];
             if((*goal_condition)(node_list[next_node].memory)){
-                int** min_path = malloc(node_making_child*sizeof(int*));
-                if (min_path == NULL) {
+                meta_output.states = malloc(meta_output.count*sizeof(int*));
+                if (meta_output.states == NULL) {
                     printf("Memory allocation failed.\n");
                     exit(1);
                 }
-                min_path[0] = (int *)(node_list[next_node].memory);
+                meta_output.states[0] = (int *)(node_list[next_node].memory);
                 parent = node_list[next_node].parent;
                 for (int node = 1; node < next_node; node++){
                     if (&node_list[next_node-node] == parent){
                         parent = node_list[next_node-node].parent;
-                        min_path[node] = node_list[next_node-node].memory;
+                        meta_output.states[node] = node_list[next_node-node].memory;
                     }else{
                         free(node_list[next_node-node].memory);
                     }
-                    Output meta_output;
-                    meta_output.states = min_path; // ovo kopira samo pointer a ne sve u njemu
-                    meta_output.count = node_making_child;
                     free(node_list);
                     return meta_output;
                 }
@@ -55,6 +53,6 @@ Output BFS(Output(*adjacent_states)(void*), bool(*goal_condition)(void*), void* 
                 }
             }
         }
-        node_making_child++;
+        meta_output.count++;
     }
 }
