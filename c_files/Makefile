@@ -1,9 +1,9 @@
 CC = gcc
-SRCS = klotski_test.c graph_find.c
+SRCS = klotski_test.c graph_find.h graph_find.c
 INCLUDES = -Iincludes
 LIBS = -lm
 TARGET = klotski
-CFLAGS = -O3 -fopenmp
+CFLAGS = -O3 
 
 $(TARGET): $(SRCS)
 	$(CC) $(SRCS) $(CFLAGS) $(INCLUDES) $(LIBS) -o $(TARGET)
