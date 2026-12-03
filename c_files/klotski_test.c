@@ -31,16 +31,11 @@ bool is_empty(State* node, int xcheck, int ycheck){
     return true;
 }
 
-Output all_possible_moves(State* node){
+Output all_possible_moves(void* nod){
+    State* node = (State*)nod;
     State *pt_node = node;
     State positions[8];
     int position_index = 0;
-    bool empty_matrix[g_board_dimensions.y][g_board_dimensions.x];
-    for (int y = 0; y < g_board_dimensions.y; y++){
-        for (int x = 0; x < g_board_dimensions.x; x++){
-            empty_matrix[y][x] = is_empty(node, x, y);
-        }
-    }
     for (int shape = 0; shape < g_num_blocks; shape++){
         if(pt_node->x[shape] + g_size.x[shape] > g_board_dimensions.x){
             bool is_move_possible = true;
@@ -99,24 +94,38 @@ Output all_possible_moves(State* node){
             }
         }
     }
-    void* temp = malloc(position_index * sizeof(State));
+    // void* temp = malloc(position_index * sizeof(State));
     Output output;
-    output.states = &temp;
+    output.states = malloc(position_index * sizeof(State));
     output.count = position_index;
     for (int i = 0; i < output.count; i++){
-        *(output.states[i]) = positions[i]; // ovo kopira samo pointer a ne sve u njemu
+        output.states[i] = &positions[i]; // ovo kopira samo pointer a ne sve u njemu
     }
     return output;
 }
 
-int main(void){
-    State start_node = {{0,1,2,3,1,2,1,0,1,3}, {0,0,0,0,1,1,2,3,3,3}};
+void draw_board(void* st){
+    bool empty;
     for (int y = 4; y>-1; y--){
         for (int x = 0; x<4; x++){
-            bool empty = is_empty(&start_node, x, y);
+            empty = is_empty(st, x, y);
             printf("%d ", empty);
         }
         printf("\n");
+    }
+}
+
+bool is_solved(void* st){
+    return ((State*)st)->x[8] == 1 && ((State*)st)->y[8] == 0;
+}
+
+int main(void){
+    State start_node = {{0,1,2,3,1,2,1,0,1,3}, {0,0,0,0,1,1,2,3,3,3}};
+    // State start_node = {{3,3,3,3,3,3,3,3,0,3}, {3,3,3,3,3,3,3,3,0,3}};
+    Output solution = BFS(*all_possible_moves, *is_solved, &start_node);
+    for (int i = 0; i < solution.count; i++){
+        draw_board(solution.states[i]);
+        printf("\n\n");
     }
     return 0;
 }
